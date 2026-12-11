@@ -8,7 +8,7 @@ export const reactive = () => {
 
     /* add new reactive prop */
     reactive.add = ({ prop = null, value = null, listeners = null } = {}) => {
-        if (prop === null || value === undefined) {
+        if (prop == null || value == undefined) {
             console.error(`reactive.add received invalid parametres\nprop: ${prop}, value: ${value}`)
             return
         }
@@ -20,6 +20,23 @@ export const reactive = () => {
 
         propListeners[prop] = listeners ? normalizeArray(listeners) : []
         reactive[prop] = value
+    }
+
+    /* add listeners to an existing prop */
+    reactive.addTo = ({ prop = null, listeners = null } = {}) => {
+        if (prop == null || listeners == null) {
+            console.error(`reactive.addTo received invalid parametres\nprop: ${prop}, listeners: ${listeners}`)
+            return
+        }
+
+        if (!(prop in reactive)) {
+            console.error(`reactive.addTo not exist prop: `, prop, " Use add method")
+            return
+        }
+
+        propListeners[prop] ??= []
+        const newListeners = listeners ? normalizeArray(listeners) : []
+        newListeners.forEach(item => propListeners[prop].push(item))
     }
 
     /* return props and listeners */
