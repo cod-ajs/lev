@@ -12,9 +12,15 @@ export const init = () => {
         value: 0,
         listeners: testReactive
     })
-        console.log(reactive.test)
-        console.log(reactive.props())
-        reactive.test = 10
+    console.log(reactive.test)
+    console.log(reactive.props())
+    reactive.test = 10
+
+
+    reactive.removeListener({ prop: "test", listener: "testReactive" })
+
+    console.log(reactive.props())
+
 }
 
 init()

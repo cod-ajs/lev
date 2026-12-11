@@ -39,6 +39,23 @@ export const reactive = () => {
         newListeners.forEach(item => propListeners[prop].push(item))
     }
 
+    /* remove prop listener */
+    reactive.removeListener = ({ prop = null, listener = null } = {}) => {
+        if (prop == null || listener == null) {
+            console.error(`reactive.removeListener received invalid parametres\nprop: ${prop}, listener: ${listener}`)
+            return
+        }
+
+        const locatedListener = propListeners[prop]?.find(item => item.name === listener)
+
+        if (!locatedListener) {
+            console.error(`reactive.removeListener listener not found: ${listener}`)
+            return
+        }
+
+        propListeners[prop] = propListeners[prop].filter(item => item.name !== locatedListener.name)
+    }
+
     /* return props and listeners */
     reactive.props = () => { return propListeners }
 
