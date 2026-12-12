@@ -8,13 +8,18 @@ export const reactive = () => {
 
     /* add new reactive prop */
     reactive.add = ({ prop = null, value = null, listeners = null } = {}) => {
-        if (prop == null || value == undefined) {
+        if (prop == null || value === undefined) {
             console.error(`reactive.add received invalid parametres\nprop: ${prop}, value: ${value}`)
             return
         }
 
         if (prop in reactive) {
             console.error(`reactive.add ${prop} previously added`)
+            return
+        }
+
+        if (typeof value === "function") {
+            console.error(`reactive.add value error, value cant be a fn: ${value}`)
             return
         }
 
@@ -39,7 +44,7 @@ export const reactive = () => {
         newListeners.forEach(item => propListeners[prop].push(item))
     }
 
-    /* remove prop listener */
+    /* remove specific listener */
     reactive.removeListener = ({ prop = null, listener = null } = {}) => {
         if (prop == null || listener == null) {
             console.error(`reactive.removeListener received invalid parametres\nprop: ${prop}, listener: ${listener}`)
@@ -54,6 +59,17 @@ export const reactive = () => {
         }
 
         propListeners[prop] = propListeners[prop].filter(item => item.name !== locatedListener.name)
+    }
+
+    /* remove prop */
+    reactive.removeProp = (prop = null) => {
+        if (prop == null || !(prop in reactive) || typeof reactive[prop] === "function" /* protect own methods */) {
+            console.error(`reactive.removeProp parameter error prop: ${prop}`)
+            return
+        }
+
+        delete reactive[prop]
+        delete propListeners[prop]
     }
 
     /* return props and listeners */
