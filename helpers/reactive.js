@@ -12,7 +12,7 @@ export const reactive = () => {
     /* add new reactive prop */
     reactive.add = ({ prop = null, value = null, listeners = null } = {}) => {
         if (!isValid(prop) || value === undefined) {
-            console.error(`reactive.add received invalid parametres\nprop: ${prop}, value: ${value}`)
+            console.error(`reactive.add received invalid parameters\nprop: ${prop}, value: ${value}`)
             return
         }
 
@@ -22,7 +22,7 @@ export const reactive = () => {
         }
 
         if (typeof value === "function") {
-            console.error(`reactive.add value error, value cant be a fn: ${value}`)
+            console.error(`reactive.add value error, value can't be a fn: ${value}`)
             return
         }
 
@@ -33,7 +33,7 @@ export const reactive = () => {
     /* add listeners to an existing prop */
     reactive.addTo = ({ prop = null, listeners = null } = {}) => {
         if (!isValid(prop) || listeners == null) {
-            console.error(`reactive.addTo received invalid parametres\nprop: ${prop}, listeners: ${listeners}`)
+            console.error(`reactive.addTo received invalid parameters\nprop: ${prop}, listeners: ${listeners}`)
             return
         }
 
@@ -59,7 +59,7 @@ export const reactive = () => {
             return
         }
 
-        return prop && isValid(prop) ? propListeners[prop] : propListeners
+        return isValid(prop) ? propListeners[prop] : propListeners
     }
 
     /* remove specific listener */
