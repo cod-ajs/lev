@@ -3,12 +3,15 @@ export const reactive = () => {
     let reactive = {}
     let propListeners = {}
 
+    /* check prop parameter */
+    const isValid = (par) => { return !(par === null || par === undefined || par === "") }
+
     /* normalize listeners entry */
     const normalizeArray = (array) => { return Array.isArray(array) ? array : [array] }
 
     /* add new reactive prop */
     reactive.add = ({ prop = null, value = null, listeners = null } = {}) => {
-        if (prop == null || value === undefined) {
+        if (!isValid(prop) || value === undefined) {
             console.error(`reactive.add received invalid parametres\nprop: ${prop}, value: ${value}`)
             return
         }
@@ -29,7 +32,7 @@ export const reactive = () => {
 
     /* add listeners to an existing prop */
     reactive.addTo = ({ prop = null, listeners = null } = {}) => {
-        if (prop == null || listeners == null) {
+        if (!isValid(prop) || listeners == null) {
             console.error(`reactive.addTo received invalid parametres\nprop: ${prop}, listeners: ${listeners}`)
             return
         }
@@ -46,7 +49,7 @@ export const reactive = () => {
 
     /* remove specific listener */
     reactive.removeListener = ({ prop = null, listener = null } = {}) => {
-        if (prop == null || listener == null) {
+        if (!isValid(prop) || listener == null) {
             console.error(`reactive.removeListener received invalid parametres\nprop: ${prop}, listener: ${listener}`)
             return
         }
@@ -63,7 +66,7 @@ export const reactive = () => {
 
     /* remove prop */
     reactive.removeProp = (prop = null) => {
-        if (prop == null || !(prop in reactive) || typeof reactive[prop] === "function" /* protect own methods */) {
+        if (!isValid(prop) || !(prop in reactive) || typeof reactive[prop] === "function" /* protect own methods */) {
             console.error(`reactive.removeProp parameter error prop: ${prop}`)
             return
         }
@@ -72,8 +75,20 @@ export const reactive = () => {
         delete propListeners[prop]
     }
 
-    /* return props and listeners */
-    reactive.props = () => { return propListeners }
+    /* return props */
+    reactive.props = () => {
+        return Object.fromEntries(Object.entries(reactive).filter(([key, value]) => typeof value !== "function"))
+    }
+
+    /* return listeners */
+    reactive.listeners = (prop = null) => {
+        if (isValid(prop) && (!(prop in reactive) || typeof reactive[prop] === "function")) {
+            console.error(`reactive.listeners error ${prop} not found`)
+            return
+        }
+
+        return prop && isValid(prop) ? propListeners[prop] : propListeners
+    }
 
     /* proxy */
     return new Proxy(reactive, {
