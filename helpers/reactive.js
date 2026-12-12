@@ -47,6 +47,21 @@ export const reactive = () => {
         newListeners.forEach(item => propListeners[prop].push(item))
     }
 
+    /* return props */
+    reactive.props = () => {
+        return Object.fromEntries(Object.entries(reactive).filter(([key, value]) => typeof value !== "function"))
+    }
+
+    /* return listeners */
+    reactive.listeners = (prop = null) => {
+        if (isValid(prop) && (!(prop in reactive) || typeof reactive[prop] === "function")) {
+            console.error(`reactive.listeners error ${prop} not found`)
+            return
+        }
+
+        return prop && isValid(prop) ? propListeners[prop] : propListeners
+    }
+
     /* remove specific listener */
     reactive.removeListener = ({ prop = null, listener = null } = {}) => {
         if (!isValid(prop) || listener == null) {
@@ -75,23 +90,15 @@ export const reactive = () => {
         delete propListeners[prop]
     }
 
-    /* return props */
-    reactive.props = () => {
-        return Object.fromEntries(Object.entries(reactive).filter(([key, value]) => typeof value !== "function"))
-    }
-
-    /* return listeners */
-    reactive.listeners = (prop = null) => {
-        if (isValid(prop) && (!(prop in reactive) || typeof reactive[prop] === "function")) {
-            console.error(`reactive.listeners error ${prop} not found`)
-            return
-        }
-
-        return prop && isValid(prop) ? propListeners[prop] : propListeners
+    /* destroy reactive */
+    reactive.destroy = () => {
+        revoke()
+        reactive = null
+        propListeners = null
     }
 
     /* proxy */
-    return new Proxy(reactive, {
+    const { proxy, revoke } = Proxy.revocable(reactive, {
         set(reactive, prop, value) {
             if (value === reactive[prop]) return true /* exit if not changed */
             reactive[prop] = value
@@ -105,4 +112,6 @@ export const reactive = () => {
             return true
         }
     })
+
+    return proxy
 }
