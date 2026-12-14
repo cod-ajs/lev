@@ -1,7 +1,5 @@
-const isLocal = ["localhost", "127.0.0.1"].includes(window.location.hostname)
-const base = isLocal ? "" : "/lev"
-
-if (base === "") console.log("level base: local")
+const base = new URL("..", import.meta.url).href.replace(/\/$/, "")
+console.log("level base:", base)
 
 export const get = async ({ mode = null, items = null } = {}) => {
     const modes = {
