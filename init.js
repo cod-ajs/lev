@@ -4,23 +4,11 @@ const testReactive = (par) => {
     console.log(par)
 }
 
-export const init = () => {
-    const reactive = helper.reactive()
-    console.log(reactive)
-    reactive.add({
-        prop: "test",
-        value: 0,
-        listeners: testReactive
-    })
-    console.log(reactive.test)
-    console.log(reactive.props())
-    reactive.test = 10
+export const init = async () => {
 
-
-    reactive.removeListener({ prop: "test", listener: "testReactive" })
-
-    console.log(reactive.props())
-
+    const loader = await import("./core/loader.js")
+    const helpers = await loader.get({mode: "helper", items: "reactive"})
+    console.log(helpers)
 }
 
 init()
