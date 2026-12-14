@@ -1,5 +1,5 @@
 const base = new URL("..", import.meta.url).href.replace(/\/$/, "")
-console.log("level use from:", base.includes("lev@") ? "remote" : "local")
+console.info(`level working in ${base.includes("lev@") ? "REMOTE" : "LOCAL"} mode`)
 
 export const get = async ({ mode = null, items = null } = {}) => {
     const modes = {
