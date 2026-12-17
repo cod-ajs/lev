@@ -23,7 +23,7 @@ export const get = async ({ mode = null, items = null } = {}) => {
         normalizedItems.map(async (item) => {
             try {
                 if (!(item in configModule)) throw new Error (`item: ${item}, not found`)
-                imported[item] = await import(configModule[item])
+                imported[item] = await import(base + configModule[item])
             } catch (e) {
                 error === null && (error = {})
                 error[item] = e
