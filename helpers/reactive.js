@@ -1,16 +1,16 @@
-export const reactive = () => {
+export const create = () => {
     /* dont use tree for proxy performance, better separated */
     let reactive = {}
-    let propListeners = {}
+    let propAction = {}
 
     /* check prop parameter */
     const isValid = (par) => { return !(par === null || par === undefined || par === "") }
 
-    /* normalize listeners entry */
+    /* normalize action entry */
     const normalizeArray = (array) => { return Array.isArray(array) ? array : [array] }
 
     /* add new reactive prop */
-    reactive.add = ({ prop = null, value = null, listeners = null } = {}) => {
+    reactive.add = ({ prop = null, value = null, action = null } = {}) => {
         if (!isValid(prop) || value === undefined) {
             console.error(`reactive.add received invalid parameters\nprop: ${prop}, value: ${value}`)
             return
@@ -26,14 +26,14 @@ export const reactive = () => {
             return
         }
 
-        propListeners[prop] = listeners ? normalizeArray(listeners) : []
+        propAction[prop] = action ? normalizeArray(action) : []
         reactive[prop] = value
     }
 
-    /* add listeners to an existing prop */
-    reactive.addTo = ({ prop = null, listeners = null } = {}) => {
-        if (!isValid(prop) || listeners == null) {
-            console.error(`reactive.addTo received invalid parameters\nprop: ${prop}, listeners: ${listeners}`)
+    /* add action to an existing prop */
+    reactive.addTo = ({ prop = null, action = null } = {}) => {
+        if (!isValid(prop) || action == null) {
+            console.error(`reactive.addTo received invalid parameters\nprop: ${prop}, action: ${action}`)
             return
         }
 
@@ -42,9 +42,9 @@ export const reactive = () => {
             return
         }
 
-        propListeners[prop] ??= []
-        const newListeners = listeners ? normalizeArray(listeners) : []
-        newListeners.forEach(item => propListeners[prop].push(item))
+        propAction[prop] ??= []
+        const newAction = action ? normalizeArray(action) : []
+        newAction.forEach(item => propAction[prop].push(item))
     }
 
     /* return props */
@@ -52,14 +52,14 @@ export const reactive = () => {
         return Object.fromEntries(Object.entries(reactive).filter(([key, value]) => typeof value !== "function"))
     }
 
-    /* return listeners */
-    reactive.listeners = (prop = null) => {
+    /* return action */
+    reactive.action = (prop = null) => {
         if (isValid(prop) && (!(prop in reactive) || typeof reactive[prop] === "function")) {
-            console.error(`reactive.listeners error ${prop} not found`)
+            console.error(`reactive.action error ${prop} not found`)
             return
         }
 
-        return isValid(prop) ? propListeners[prop] : propListeners
+        return isValid(prop) ? propAction[prop] : propAction
     }
 
     /* remove specific listener */
@@ -69,14 +69,14 @@ export const reactive = () => {
             return
         }
 
-        const locatedListener = propListeners[prop]?.find(item => item.name === listener)
+        const locatedListener = propAction[prop]?.find(item => item.name === listener)
 
         if (!locatedListener) {
             console.error(`reactive.removeListener listener not found: ${listener}`)
             return
         }
 
-        propListeners[prop] = propListeners[prop].filter(item => item.name !== locatedListener.name)
+        propAction[prop] = propAction[prop].filter(item => item.name !== locatedListener.name)
     }
 
     /* remove prop */
@@ -87,14 +87,14 @@ export const reactive = () => {
         }
 
         delete reactive[prop]
-        delete propListeners[prop]
+        delete propAction[prop]
     }
 
     /* destroy reactive */
     reactive.destroy = () => {
         revoke()
         reactive = null
-        propListeners = null
+        propAction = null
     }
 
     /* proxy */
@@ -103,9 +103,9 @@ export const reactive = () => {
             if (value === reactive[prop]) return true /* exit if not changed */
             reactive[prop] = value
 
-            if (!(prop in propListeners)) return true /* exit if not listeners */
+            if (!(prop in propAction)) return true /* exit if not action */
 
-            propListeners[prop].forEach(listener => {
+            propAction[prop].forEach(listener => {
                 try { listener(value) }
                 catch (error) { console.error(`reactive: ${prop} error in listener:\n`, listener, error) }
             })
