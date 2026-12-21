@@ -6,11 +6,11 @@ export const create = () => {
     /* check prop parameter */
     const isValid = (par) => { return !(par === null || par === undefined || par === "") }
 
-    /* normalize action entry */
+    /* normalize actions entry */
     const normalizeArray = (array) => { return Array.isArray(array) ? array : [array] }
 
     /* add new reactive prop */
-    reactive.add = ({ prop = null, value = null, action = null } = {}) => {
+    reactive.add = ({ prop = null, value = null, actions = null } = {}) => {
         if (!isValid(prop) || value === undefined) {
             console.error(`reactive.add received invalid parameters\nprop: ${prop}, value: ${value}`)
             return
@@ -26,14 +26,14 @@ export const create = () => {
             return
         }
 
-        propAction[prop] = action ? normalizeArray(action) : []
+        propAction[prop] = actions ? normalizeArray(actions) : []
         reactive[prop] = value
     }
 
     /* add action to an existing prop */
-    reactive.addTo = ({ prop = null, action = null } = {}) => {
-        if (!isValid(prop) || action == null) {
-            console.error(`reactive.addTo received invalid parameters\nprop: ${prop}, action: ${action}`)
+    reactive.addTo = ({ prop = null, actions = null } = {}) => {
+        if (!isValid(prop) || actions == null) {
+            console.error(`reactive.addTo received invalid parameters\nprop: ${prop}, action: ${actions}`)
             return
         }
 
@@ -43,7 +43,7 @@ export const create = () => {
         }
 
         propAction[prop] ??= []
-        const newAction = action ? normalizeArray(action) : []
+        const newAction = actions ? normalizeArray(actions) : []
         newAction.forEach(item => propAction[prop].push(item))
     }
 
@@ -53,30 +53,30 @@ export const create = () => {
     }
 
     /* return action */
-    reactive.action = (prop = null) => {
+    reactive.actions = (prop = null) => {
         if (isValid(prop) && (!(prop in reactive) || typeof reactive[prop] === "function")) {
             console.error(`reactive.action error ${prop} not found`)
             return
         }
 
-        return isValid(prop) ? propAction[prop] : propAction
+        return propAction[prop]
     }
 
-    /* remove specific listener */
-    reactive.removeListener = ({ prop = null, listener = null } = {}) => {
-        if (!isValid(prop) || listener == null) {
-            console.error(`reactive.removeListener received invalid parametres\nprop: ${prop}, listener: ${listener}`)
+    /* remove specific action */
+    reactive.removeAction = ({ prop = null, action = null } = {}) => {
+        if (!isValid(prop) || action == null) {
+            console.error(`reactive.removeAction received invalid parametres\nprop: ${prop}, Action: ${action}`)
             return
         }
 
-        const locatedListener = propAction[prop]?.find(item => item.name === listener)
+        const locatedAction = propAction[prop]?.find(item => item.name === action)
 
-        if (!locatedListener) {
-            console.error(`reactive.removeListener listener not found: ${listener}`)
+        if (!locatedAction) {
+            console.error(`reactive.removeAction action not found: ${action}`)
             return
         }
 
-        propAction[prop] = propAction[prop].filter(item => item.name !== locatedListener.name)
+        propAction[prop] = propAction[prop].filter(item => item.name !== locatedAction.name)
     }
 
     /* remove prop */
@@ -105,9 +105,9 @@ export const create = () => {
 
             if (!(prop in propAction)) return true /* exit if not action */
 
-            propAction[prop].forEach(listener => {
-                try { listener(value) }
-                catch (error) { console.error(`reactive: ${prop} error in listener:\n`, listener, error) }
+            propAction[prop].forEach(Action => {
+                try { Action(value) }
+                catch (error) { console.error(`reactive: ${prop} error in Action:\n`, Action, error) }
             })
             return true
         }

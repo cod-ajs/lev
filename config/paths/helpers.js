@@ -1,6 +1,9 @@
 /* for core loader */
 export default {
-    reactive: "/helpers/reactive.js",
-    resolve: "/helpers/resolve.js",
-    scroll: "/helpers/scroll.js"
+    reactive: {
+        module: "/helpers/reactive.js",
+        test: "/helpers/reactive_test.js"
+    },
+    resolve: { module: "/helpers/resolve.js" },
+    scroll: { module: "/helpers/scroll.js" }
 }

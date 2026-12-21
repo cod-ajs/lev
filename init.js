@@ -1,27 +1,18 @@
 export const init = async () => {
-
     const loader = await import("./core/loader.js")
-    const helpers = (await loader.get({ mode: "helper" })).imported
+    const helper_imports = await loader.get({ mode: "helper", item: "reactive" })
+    console.log(helper_imports)
+    const helper = helper_imports.modules
+    const helper_testing = helper_imports.testing
+    console.log(helper, helper_testing)
 
     /* test resolve */
-    const testResolve = { test1: "/helpers/reactive.js" }
+/*     const testResolve = { test1: "/helper/reactive.js" }
 
-    await helpers.resolve.resources(testResolve, "js")
+    await helper.resolve.resources(testResolve, "js")
     const resolveWorking = testResolve.test1[Symbol.toStringTag] === "Module"
     console.info("test resolve:", resolveWorking)
 
-    /* test reactive */
-    let reactiveOk = false
-
-    const testReactive = () => {
-        console.info("test reactive:", true)
-        reactiveOk = true
-    }
-
-    const reactive = helpers.reactive.create()
-    reactive.add({ prop: "test1", value: null, action: testReactive })
-    reactive.test1 = 1
-    !reactiveOk && console.info("test reactive:", false)
-}
+ */}
 
 init()
