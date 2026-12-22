@@ -1,5 +1,9 @@
+import * as global from "./core/global.js"
+
 export const init = async () => {
-    const loader = await import("./core/loader.js")
+    global.addRoute()
+    const loader = await import(route + "/core/loader.js")
+    
     const helper_imports = await loader.get({ mode: "helper", item: "reactive" })
     console.log(helper_imports)
     const helper = helper_imports.modules
